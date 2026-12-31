@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.astro/
+.env*
+!.env.example
+*.dump
+.venv/
+__pycache__/
+.next/
+
+.next/
+next-env.d.ts
+*.tsbuildinfo
+playwright-report/
+test-results/
+public/mockServiceWorker.js
+.git
