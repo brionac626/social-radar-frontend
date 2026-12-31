@@ -1,0 +1,21 @@
+name: Frontend
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install -g pnpm@11.25.0
+      - run: pnpm install --frozen-lockfile
+      - run: bash scripts/contract.sh --check && pnpm generate && git diff --exit-code src/types/api.ts
+      - run: pnpm lint && pnpm exec prettier --check src tests && pnpm typecheck && pnpm test
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium && bash scripts/check.sh
+      - run: docker build -t radar-web .

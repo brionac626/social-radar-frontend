@@ -1,0 +1,1867 @@
+openapi: 3.1.0
+info:
+  title: Social Radar · 個人輿情 API
+  version: 0.1.0
+  description: 範例均為合成資料。時間採 UTC。缺少的統計值附 reason。
+servers:
+- url: http://localhost:4010
+- url: http://localhost:8000
+paths:
+  /api/v1/health:
+    get:
+      summary: 健康檢查
+      operationId: getHealth
+      parameters: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/getHealth'
+              example:
+                status: ok
+                ready: true
+        default:
+          description: 400 參數錯誤、404 無資料、429 超出配額、503 暫時不可用
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: &id001
+                code: INVALID_QUERY
+                message: 時間範圍無效
+  /api/v1/sources:
+    get:
+      summary: 資料來源
+      operationId: getSources
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/getSources'
+              example:
+                items:
+                - platform: ptt
+                  lastSuccess: '2026-01-01T00:00:00Z'
+                  status: ok
+                  coverage: 指定看板
+                - platform: threads
+                  lastSuccess: '2026-01-01T00:00:00Z'
+                  status: ok
+                  coverage: 關鍵字樣本
+                page: 1
+                limit: 20
+                total: 2
+        default:
+          description: 400 參數錯誤、404 無資料、429 超出配額、503 暫時不可用
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: *id001
+  /api/v1/dashboard/summary:
+    get:
+      summary: 總覽
+      operationId: getDashboardSummary
+      parameters:
+      - name: platform
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - ptt
+          - threads
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/getDashboardSummary'
+              example:
+                volume: 160
+                authors: 95
+                reason: 樣本完整
+                topics: 8
+                newTopics: 2
+                anomalies: 1
+                updatedAt: '2026-01-01T00:00:00Z'
+        default:
+          description: 400 參數錯誤、404 無資料、429 超出配額、503 暫時不可用
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: *id001
+  /api/v1/topics:
+    get:
+      summary: 議題排行
+      operationId: getTopics
+      parameters:
+      - name: platform
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - ptt
+          - threads
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - hot
+          - rising
+          - authors
+          - new
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/getTopics'
+              example:
+                items:
+                - &id002
+                  id: t1
+                  title: 通勤月票
+                  volume: 160
+                  authors: 95
+                  reason: 樣本完整
+                  firstSeen: '2026-01-01T00:00:00Z'
+                page: 1
+                limit: 20
+                total: 1
+        default:
+          description: 400 參數錯誤、404 無資料、429 超出配額、503 暫時不可用
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: *id001
+  /api/v1/topics/{id}:
+    get:
+      summary: 議題詳情
+      operationId: getTopicsId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/getTopicsId'
+              example: *id002
+        default:
+          description: 400 參數錯誤、404 無資料、429 超出配額、503 暫時不可用
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: *id001
+  /api/v1/topics/{id}/posts:
+    get:
+      summary: 來源文章
+      operationId: getTopicsIdPosts
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: platform
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - ptt
+          - threads
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/getTopicsIdPosts'
+              example:
+                items:
+                - &id003
+                  id: p1
+                  platform: ptt
+                  text: 通勤月票調整
+                  url: https://example.org/p1
+                  publishedAt: '2026-01-01T00:00:00Z'
+                page: 1
+                limit: 20
+                total: 1
+        default:
+          description: 400 參數錯誤、404 無資料、429 超出配額、503 暫時不可用
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: *id001
+  /api/v1/trends:
+    get:
+      summary: 聲量趨勢
+      operationId: getTrends
+      parameters:
+      - name: platform
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - ptt
+          - threads
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/getTrends'
+              example:
+                items:
+                - at: '2026-01-01T00:00:00Z'
+                  platform: ptt
+                  volume: 160
+                  authors: 95
+                  reason: 樣本完整
+                page: 1
+                limit: 20
+                total: 1
+        default:
+          description: 400 參數錯誤、404 無資料、429 超出配額、503 暫時不可用
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: *id001
+  /api/v1/topics/{id}/analysis:
+    get:
+      summary: 議題摘要
+      operationId: getTopicsIdAnalysis
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/getTopicsIdAnalysis'
+              example:
+                summary: 討論票價調整
+                keywords:
+                - 月票
+                views:
+                - stance: 支持
+                  emotion: 中性
+                  confidence: 0.8
+                  source: *id003
+        default:
+          description: 400 參數錯誤、404 無資料、429 超出配額、503 暫時不可用
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: *id001
+  /api/v1/topics/{id}/comparison:
+    get:
+      summary: 跨平台比較
+      operationId: getTopicsIdComparison
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: platform
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - ptt
+          - threads
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/getTopicsIdComparison'
+              example:
+                platforms:
+                - platform: ptt
+                  firstSeen: '2026-01-01T00:00:00Z'
+                  percentile: 80
+                  view: 關注票價
+                  volume: 160
+                  authors: 95
+                  reason: 樣本完整
+                - platform: threads
+                  firstSeen: '2026-01-01T00:00:00Z'
+                  percentile: 80
+                  view: 關注票價
+                  volume: 160
+                  authors: 95
+                  reason: 樣本完整
+                limitations: 兩平台取樣不同
+        default:
+          description: 400 參數錯誤、404 無資料、429 超出配額、503 暫時不可用
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: *id001
+  /api/v1/search:
+    get:
+      summary: 全文搜尋
+      operationId: getSearch
+      parameters:
+      - name: q
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      - name: platform
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - ptt
+          - threads
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/getSearch'
+              example:
+                items:
+                - *id003
+                page: 1
+                limit: 20
+                total: 1
+        default:
+          description: 400 參數錯誤、404 無資料、429 超出配額、503 暫時不可用
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: *id001
+  /api/v1/anomalies:
+    get:
+      summary: 異常事件
+      operationId: getAnomalies
+      parameters:
+      - name: platform
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - ptt
+          - threads
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/getAnomalies'
+              example:
+                items:
+                - &id004
+                  id: a1
+                  topicId: t1
+                  level: 高
+                  reason: 短時間出現重複內容
+                  signals:
+                  - metric: similarity
+                    value: 0.9
+                    threshold: 0.8
+                  evidence:
+                  - *id003
+                page: 1
+                limit: 20
+                total: 1
+        default:
+          description: 400 參數錯誤、404 無資料、429 超出配額、503 暫時不可用
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: *id001
+  /api/v1/anomalies/{id}:
+    get:
+      summary: 事件證據
+      operationId: getAnomaliesId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/getAnomaliesId'
+              example: *id004
+        default:
+          description: 400 參數錯誤、404 無資料、429 超出配額、503 暫時不可用
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: *id001
+  /api/v1/anomalies/{id}/reviews:
+    post:
+      summary: 人工複核
+      operationId: postAnomaliesIdReviews
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/postAnomaliesIdReviews'
+              example:
+                saved: true
+        default:
+          description: 400 參數錯誤、404 無資料、429 超出配額、503 暫時不可用
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/postAnomaliesIdReviewsInput'
+            example:
+              verdict: 誤判
+              note: 新聞轉貼
+  /api/v1/history:
+    get:
+      summary: 歷史快照
+      operationId: getHistory
+      parameters:
+      - name: platform
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - ptt
+          - threads
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/getHistory'
+              example:
+                items:
+                - at: '2026-01-01T00:00:00Z'
+                  topic: *id002
+                page: 1
+                limit: 20
+                total: 1
+        default:
+          description: 400 參數錯誤、404 無資料、429 超出配額、503 暫時不可用
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: *id001
+  /api/v1/watchlists:
+    get:
+      summary: 收藏清單
+      operationId: getWatchlists
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/getWatchlists'
+              example:
+                items:
+                - &id005
+                  id: '1'
+                  topicId: t1
+                page: 1
+                limit: 20
+                total: 1
+        default:
+          description: 400 參數錯誤、404 無資料、429 超出配額、503 暫時不可用
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: *id001
+    post:
+      summary: 新增收藏
+      operationId: postWatchlists
+      parameters: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/postWatchlists'
+              example: *id005
+        default:
+          description: 400 參數錯誤、404 無資料、429 超出配額、503 暫時不可用
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/postWatchlistsInput'
+            example: &id006
+              topicId: t1
+  /api/v1/watchlists/{id}:
+    get:
+      summary: 讀取收藏
+      operationId: getWatchlistsId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/getWatchlistsId'
+              example: *id005
+        default:
+          description: 400 參數錯誤、404 無資料、429 超出配額、503 暫時不可用
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: *id001
+    patch:
+      summary: 更新收藏
+      operationId: patchWatchlistsId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/patchWatchlistsId'
+              example: *id005
+        default:
+          description: 400 參數錯誤、404 無資料、429 超出配額、503 暫時不可用
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/patchWatchlistsIdInput'
+            example: *id006
+    delete:
+      summary: 刪除收藏
+      operationId: deleteWatchlistsId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/deleteWatchlistsId'
+              example:
+                deleted: true
+        default:
+          description: 400 參數錯誤、404 無資料、429 超出配額、503 暫時不可用
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: *id001
+  /api/v1/monitor-targets:
+    get:
+      summary: 監測目標清單
+      operationId: getMonitorTargets
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/getMonitorTargets'
+              example:
+                items:
+                - &id007
+                  id: '1'
+                  platform: ptt
+                  keyword: Stock
+                  enabled: true
+                page: 1
+                limit: 20
+                total: 1
+        default:
+          description: 400 參數錯誤、404 無資料、429 超出配額、503 暫時不可用
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: *id001
+    post:
+      summary: 新增監測目標
+      operationId: postMonitorTargets
+      parameters: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/postMonitorTargets'
+              example: *id007
+        default:
+          description: 400 參數錯誤、404 無資料、429 超出配額、503 暫時不可用
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/postMonitorTargetsInput'
+            example: &id008
+              platform: ptt
+              keyword: Stock
+              enabled: true
+  /api/v1/monitor-targets/{id}:
+    get:
+      summary: 讀取監測目標
+      operationId: getMonitorTargetsId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/getMonitorTargetsId'
+              example: *id007
+        default:
+          description: 400 參數錯誤、404 無資料、429 超出配額、503 暫時不可用
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: *id001
+    patch:
+      summary: 更新監測目標
+      operationId: patchMonitorTargetsId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/patchMonitorTargetsId'
+              example: *id007
+        default:
+          description: 400 參數錯誤、404 無資料、429 超出配額、503 暫時不可用
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/patchMonitorTargetsIdInput'
+            example: *id008
+    delete:
+      summary: 刪除監測目標
+      operationId: deleteMonitorTargetsId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/deleteMonitorTargetsId'
+              example:
+                deleted: true
+        default:
+          description: 400 參數錯誤、404 無資料、429 超出配額、503 暫時不可用
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: *id001
+  /api/v1/settings:
+    get:
+      summary: 系統設定
+      operationId: getSettings
+      parameters: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/getSettings'
+              example: &id009
+                pttMinutes: 5
+                threadsMinutes: 15
+                threshold: 0.8
+                retentionDays: 7
+        default:
+          description: 400 參數錯誤、404 無資料、429 超出配額、503 暫時不可用
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: *id001
+    patch:
+      summary: 更新設定
+      operationId: patchSettings
+      parameters: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/patchSettings'
+              example: *id009
+        default:
+          description: 400 參數錯誤、404 無資料、429 超出配額、503 暫時不可用
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/patchSettingsInput'
+            example: *id009
+components:
+  schemas:
+    Error:
+      type: object
+      required:
+      - code
+      - message
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+    getHealth:
+      type: object
+      required:
+      - status
+      - ready
+      properties:
+        status:
+          type: string
+        ready:
+          type: boolean
+    getSources:
+      type: object
+      required:
+      - items
+      - page
+      - limit
+      - total
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required:
+            - platform
+            - lastSuccess
+            - status
+            - coverage
+            properties:
+              platform:
+                type: string
+              lastSuccess:
+                type: string
+                format: date-time
+              status:
+                type: string
+              coverage:
+                type: string
+        page:
+          type: integer
+        limit:
+          type: integer
+        total:
+          type: integer
+    getDashboardSummary:
+      type: object
+      required:
+      - volume
+      - authors
+      - reason
+      - topics
+      - newTopics
+      - anomalies
+      - updatedAt
+      properties:
+        volume:
+          type:
+          - integer
+          - 'null'
+        authors:
+          type:
+          - integer
+          - 'null'
+        reason:
+          type:
+          - string
+          - 'null'
+        topics:
+          type: integer
+        newTopics:
+          type: integer
+        anomalies:
+          type: integer
+        updatedAt:
+          type: string
+          format: date-time
+    getTopics:
+      type: object
+      required:
+      - items
+      - page
+      - limit
+      - total
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required:
+            - id
+            - title
+            - volume
+            - authors
+            - reason
+            - firstSeen
+            properties:
+              id:
+                type: string
+              title:
+                type: string
+              volume:
+                type:
+                - integer
+                - 'null'
+              authors:
+                type:
+                - integer
+                - 'null'
+              reason:
+                type:
+                - string
+                - 'null'
+              firstSeen:
+                type: string
+                format: date-time
+        page:
+          type: integer
+        limit:
+          type: integer
+        total:
+          type: integer
+    getTopicsId:
+      type: object
+      required:
+      - id
+      - title
+      - volume
+      - authors
+      - reason
+      - firstSeen
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        volume:
+          type:
+          - integer
+          - 'null'
+        authors:
+          type:
+          - integer
+          - 'null'
+        reason:
+          type:
+          - string
+          - 'null'
+        firstSeen:
+          type: string
+          format: date-time
+    getTopicsIdPosts:
+      type: object
+      required:
+      - items
+      - page
+      - limit
+      - total
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required:
+            - id
+            - platform
+            - text
+            - url
+            - publishedAt
+            properties:
+              id:
+                type: string
+              platform:
+                type: string
+              text:
+                type: string
+              url:
+                type: string
+              publishedAt:
+                type: string
+                format: date-time
+        page:
+          type: integer
+        limit:
+          type: integer
+        total:
+          type: integer
+    getTrends:
+      type: object
+      required:
+      - items
+      - page
+      - limit
+      - total
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required:
+            - at
+            - platform
+            - volume
+            - authors
+            - reason
+            properties:
+              at:
+                type: string
+                format: date-time
+              platform:
+                type: string
+              volume:
+                type:
+                - integer
+                - 'null'
+              authors:
+                type:
+                - integer
+                - 'null'
+              reason:
+                type:
+                - string
+                - 'null'
+        page:
+          type: integer
+        limit:
+          type: integer
+        total:
+          type: integer
+    getTopicsIdAnalysis:
+      type: object
+      required:
+      - summary
+      - keywords
+      - views
+      properties:
+        summary:
+          type: string
+        keywords:
+          type: array
+          items:
+            type: string
+        views:
+          type: array
+          items:
+            type: object
+            required:
+            - stance
+            - emotion
+            - confidence
+            - source
+            properties:
+              stance:
+                type: string
+              emotion:
+                type: string
+              confidence:
+                type: number
+              source:
+                type: object
+                required:
+                - id
+                - platform
+                - text
+                - url
+                - publishedAt
+                properties:
+                  id:
+                    type: string
+                  platform:
+                    type: string
+                  text:
+                    type: string
+                  url:
+                    type: string
+                  publishedAt:
+                    type: string
+                    format: date-time
+    getTopicsIdComparison:
+      type: object
+      required:
+      - platforms
+      - limitations
+      properties:
+        platforms:
+          type: array
+          items:
+            type: object
+            required:
+            - platform
+            - firstSeen
+            - percentile
+            - view
+            - volume
+            - authors
+            - reason
+            properties:
+              platform:
+                type: string
+              firstSeen:
+                type: string
+                format: date-time
+              percentile:
+                type: integer
+              view:
+                type: string
+              volume:
+                type:
+                - integer
+                - 'null'
+              authors:
+                type:
+                - integer
+                - 'null'
+              reason:
+                type:
+                - string
+                - 'null'
+        limitations:
+          type: string
+    getSearch:
+      type: object
+      required:
+      - items
+      - page
+      - limit
+      - total
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required:
+            - id
+            - platform
+            - text
+            - url
+            - publishedAt
+            properties:
+              id:
+                type: string
+              platform:
+                type: string
+              text:
+                type: string
+              url:
+                type: string
+              publishedAt:
+                type: string
+                format: date-time
+        page:
+          type: integer
+        limit:
+          type: integer
+        total:
+          type: integer
+    getAnomalies:
+      type: object
+      required:
+      - items
+      - page
+      - limit
+      - total
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required:
+            - id
+            - topicId
+            - level
+            - reason
+            - signals
+            - evidence
+            properties:
+              id:
+                type: string
+              topicId:
+                type: string
+              level:
+                type: string
+              reason:
+                type:
+                - string
+                - 'null'
+              signals:
+                type: array
+                items:
+                  type: object
+                  required:
+                  - metric
+                  - value
+                  - threshold
+                  properties:
+                    metric:
+                      type: string
+                    value:
+                      type: number
+                    threshold:
+                      type: number
+              evidence:
+                type: array
+                items:
+                  type: object
+                  required:
+                  - id
+                  - platform
+                  - text
+                  - url
+                  - publishedAt
+                  properties:
+                    id:
+                      type: string
+                    platform:
+                      type: string
+                    text:
+                      type: string
+                    url:
+                      type: string
+                    publishedAt:
+                      type: string
+                      format: date-time
+        page:
+          type: integer
+        limit:
+          type: integer
+        total:
+          type: integer
+    getAnomaliesId:
+      type: object
+      required:
+      - id
+      - topicId
+      - level
+      - reason
+      - signals
+      - evidence
+      properties:
+        id:
+          type: string
+        topicId:
+          type: string
+        level:
+          type: string
+        reason:
+          type:
+          - string
+          - 'null'
+        signals:
+          type: array
+          items:
+            type: object
+            required:
+            - metric
+            - value
+            - threshold
+            properties:
+              metric:
+                type: string
+              value:
+                type: number
+              threshold:
+                type: number
+        evidence:
+          type: array
+          items:
+            type: object
+            required:
+            - id
+            - platform
+            - text
+            - url
+            - publishedAt
+            properties:
+              id:
+                type: string
+              platform:
+                type: string
+              text:
+                type: string
+              url:
+                type: string
+              publishedAt:
+                type: string
+                format: date-time
+    postAnomaliesIdReviews:
+      type: object
+      required:
+      - saved
+      properties:
+        saved:
+          type: boolean
+    postAnomaliesIdReviewsInput:
+      type: object
+      required:
+      - verdict
+      - note
+      properties:
+        verdict:
+          type: string
+        note:
+          type: string
+    getHistory:
+      type: object
+      required:
+      - items
+      - page
+      - limit
+      - total
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required:
+            - at
+            - topic
+            properties:
+              at:
+                type: string
+                format: date-time
+              topic:
+                type: object
+                required:
+                - id
+                - title
+                - volume
+                - authors
+                - reason
+                - firstSeen
+                properties:
+                  id:
+                    type: string
+                  title:
+                    type: string
+                  volume:
+                    type:
+                    - integer
+                    - 'null'
+                  authors:
+                    type:
+                    - integer
+                    - 'null'
+                  reason:
+                    type:
+                    - string
+                    - 'null'
+                  firstSeen:
+                    type: string
+                    format: date-time
+        page:
+          type: integer
+        limit:
+          type: integer
+        total:
+          type: integer
+    getWatchlists:
+      type: object
+      required:
+      - items
+      - page
+      - limit
+      - total
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required:
+            - id
+            - topicId
+            properties:
+              id:
+                type: string
+              topicId:
+                type: string
+        page:
+          type: integer
+        limit:
+          type: integer
+        total:
+          type: integer
+    postWatchlists:
+      type: object
+      required:
+      - id
+      - topicId
+      properties:
+        id:
+          type: string
+        topicId:
+          type: string
+    postWatchlistsInput:
+      type: object
+      required:
+      - topicId
+      properties:
+        topicId:
+          type: string
+    getWatchlistsId:
+      type: object
+      required:
+      - id
+      - topicId
+      properties:
+        id:
+          type: string
+        topicId:
+          type: string
+    patchWatchlistsId:
+      type: object
+      required:
+      - id
+      - topicId
+      properties:
+        id:
+          type: string
+        topicId:
+          type: string
+    patchWatchlistsIdInput:
+      type: object
+      properties:
+        topicId:
+          type: string
+      minProperties: 1
+      additionalProperties: false
+    deleteWatchlistsId:
+      type: object
+      required:
+      - deleted
+      properties:
+        deleted:
+          type: boolean
+    getMonitorTargets:
+      type: object
+      required:
+      - items
+      - page
+      - limit
+      - total
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required:
+            - id
+            - platform
+            - keyword
+            - enabled
+            properties:
+              id:
+                type: string
+              platform:
+                type: string
+              keyword:
+                type: string
+              enabled:
+                type: boolean
+        page:
+          type: integer
+        limit:
+          type: integer
+        total:
+          type: integer
+    postMonitorTargets:
+      type: object
+      required:
+      - id
+      - platform
+      - keyword
+      - enabled
+      properties:
+        id:
+          type: string
+        platform:
+          type: string
+        keyword:
+          type: string
+        enabled:
+          type: boolean
+    postMonitorTargetsInput:
+      type: object
+      required:
+      - platform
+      - keyword
+      - enabled
+      properties:
+        platform:
+          type: string
+        keyword:
+          type: string
+        enabled:
+          type: boolean
+    getMonitorTargetsId:
+      type: object
+      required:
+      - id
+      - platform
+      - keyword
+      - enabled
+      properties:
+        id:
+          type: string
+        platform:
+          type: string
+        keyword:
+          type: string
+        enabled:
+          type: boolean
+    patchMonitorTargetsId:
+      type: object
+      required:
+      - id
+      - platform
+      - keyword
+      - enabled
+      properties:
+        id:
+          type: string
+        platform:
+          type: string
+        keyword:
+          type: string
+        enabled:
+          type: boolean
+    patchMonitorTargetsIdInput:
+      type: object
+      properties:
+        platform:
+          type: string
+        keyword:
+          type: string
+        enabled:
+          type: boolean
+      minProperties: 1
+      additionalProperties: false
+    deleteMonitorTargetsId:
+      type: object
+      required:
+      - deleted
+      properties:
+        deleted:
+          type: boolean
+    getSettings:
+      type: object
+      required:
+      - pttMinutes
+      - threadsMinutes
+      - threshold
+      - retentionDays
+      properties:
+        pttMinutes:
+          type: integer
+        threadsMinutes:
+          type: integer
+        threshold:
+          type: number
+        retentionDays:
+          type: integer
+    patchSettings:
+      type: object
+      required:
+      - pttMinutes
+      - threadsMinutes
+      - threshold
+      - retentionDays
+      properties:
+        pttMinutes:
+          type: integer
+        threadsMinutes:
+          type: integer
+        threshold:
+          type: number
+        retentionDays:
+          type: integer
+    patchSettingsInput:
+      type: object
+      properties:
+        pttMinutes:
+          type: integer
+        threadsMinutes:
+          type: integer
+        threshold:
+          type: number
+        retentionDays:
+          type: integer
+      minProperties: 1
+      additionalProperties: false

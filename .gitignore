@@ -7,3 +7,10 @@ dist/
 .venv/
 __pycache__/
 .next/
+
+.next/
+next-env.d.ts
+*.tsbuildinfo
+playwright-report/
+test-results/
+public/mockServiceWorker.js
